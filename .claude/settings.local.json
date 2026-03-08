@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:drownedinsound.org)",
+      "WebFetch(domain:capsizemedia.org)",
+      "Bash(open \"/Users/seanadams/Documents/infographic tool/index.html\")",
+      "WebFetch(domain:cdn.prod.website-files.com)",
+      "Bash(brew list poppler)",
+      "Bash(brew install poppler)",
+      "Bash(python3 -c \":*)",
+      "Bash(pip3 install pymupdf)"
+    ]
+  }
+}

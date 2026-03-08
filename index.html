@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infographic Tool — Capsize / DiS</title>
+<link href="https://fonts.googleapis.com/css2?family=Francois+One&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<style>
+/* ══════════════════════════════════════════
+   TOOL UI STYLES (not infographic output)
+══════════════════════════════════════════ */
+:root {
+  --tool-bg: #0a0a0a;
+  --tool-panel: #141414;
+  --tool-border: #222;
+  --tool-text: #ccc;
+  --tool-text-dim: #777;
+  --tool-accent: #e61569;
+  --tool-input-bg: #1a1a1a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--tool-bg);
+  color: var(--tool-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Toolbar ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--tool-panel);
+  border-bottom: 1px solid var(--tool-border);
+  flex-shrink: 0;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--tool-border);
+  margin: 0 4px;
+}
+
+.toolbar label {
+  font-size: 11px;
+  color: var(--tool-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.toolbar select,
+.toolbar button {
+  font-family: inherit;
+  font-size: 12px;
+  border: 1px solid var(--tool-border);
+  border-radius: 4px;
+  padding: 6px 10px;
+  background: var(--tool-input-bg);
+  color: var(--tool-text);
+  cursor: pointer;
+}
+
+.toolbar select:focus,
+.toolbar button:focus {
+  outline: 1px solid var(--tool-accent);
+  border-color: var(--tool-accent);
+}
+
+.btn-primary {
+  background: var(--tool-accent) !important;
+  color: #fff !important;
+  border-color: var(--tool-accent) !important;
+  font-weight: 600;
+}
+
+.btn-primary:hover { opacity: 0.9; }
+
+.toolbar button:hover { background: #222; }
+
+.mode-toggle {
+  display: flex;
+  border: 1px solid var(--tool-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mode-toggle button {
+  border: none;
+  border-radius: 0;
+  padding: 6px 14px;
+  font-size: 12px;
+  background: var(--tool-input-bg);
+  color: var(--tool-text-dim);
+}
+
+.mode-toggle button.active {
+  background: var(--tool-accent);
+  color: #fff;
+}
+
+/* ── Main layout ── */
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Left Panel ── */
+.left-panel {
+  width: 340px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--tool-border);
+  background: var(--tool-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--tool-border);
+}
+
+.panel-tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--tool-text-dim);
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+}
+
+.panel-tab.active {
+  color: var(--tool-accent);
+  border-bottom-color: var(--tool-accent);
+}
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.panel-content::-webkit-scrollbar { width: 6px; }
+.panel-content::-webkit-scrollbar-track { background: transparent; }
+.panel-content::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+/* ── Form styles ── */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--tool-text-dim);
+  margin-bottom: 6px;
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  background: var(--tool-input-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: 4px;
+  color: var(--tool-text);
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--tool-accent);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+/* ── Repeater (for bar data) ── */
+.repeater-item {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr 28px;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+
+.repeater-item input,
+.repeater-item select {
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  background: var(--tool-input-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: 4px;
+  color: var(--tool-text);
+}
+
+.repeater-item input:focus,
+.repeater-item select:focus {
+  outline: none;
+  border-color: var(--tool-accent);
+}
+
+.btn-remove-row {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #666;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0;
+}
+
+.btn-remove-row:hover { color: #e61569; border-color: #e61569; }
+
+.btn-add-row {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: none;
+  border: 1px dashed #333;
+  border-radius: 4px;
+  color: var(--tool-text-dim);
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.btn-add-row:hover { border-color: var(--tool-accent); color: var(--tool-accent); }
+
+/* ── JSON tab ── */
+.json-textarea {
+  width: 100%;
+  min-height: 300px;
+  padding: 12px;
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  background: var(--tool-input-bg);
+  border: 1px solid var(--tool-border);
+  border-radius: 4px;
+  color: var(--tool-text);
+  resize: vertical;
+  tab-size: 2;
+}
+
+.json-textarea:focus {
+  outline: none;
+  border-color: var(--tool-accent);
+}
+
+.btn-render-json {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--tool-accent);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.json-error {
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.08);
+  border: 1px solid rgba(255, 107, 107, 0.2);
+  border-radius: 4px;
+  display: none;
+}
+
+/* ── Preview Panel ── */
+.preview-panel {
+  flex: 1;
+  overflow: auto;
+  background: #111;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px;
+}
+
+.preview-ghost-wrapper {
+  width: 100%;
+  max-width: 800px;
+}
+
+.preview-instagram-wrapper {
+  transform-origin: top center;
+}
+
+/* ── Toast notification ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 20px;
+  background: #1a1a1a;
+  border: 1px solid var(--tool-accent);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Hidden tab content ── */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     TOOLBAR
+══════════════════════════════════════════ -->
+<div class="toolbar">
+  <div class="toolbar-group">
+    <label>Template</label>
+    <select id="template-select">
+      <optgroup label="Data Viz">
+        <option value="horizontal-bar-chart" selected>Horizontal Bar Chart</option>
+        <option value="stacked-segment-bar" disabled>Stacked Segment Bar</option>
+        <option value="stat-cards-row" disabled>Stat Cards Row</option>
+      </optgroup>
+      <optgroup label="Editorial">
+        <option value="callout-box" disabled>Callout Box</option>
+        <option value="big-stat-label" disabled>Big Stat + Label</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="toolbar-divider"></div>
+
+  <div class="toolbar-group">
+    <label>Output</label>
+    <div class="mode-toggle">
+      <button id="mode-ghost" class="active" onclick="App.setMode('ghost')">Ghost</button>
+      <button id="mode-instagram" onclick="App.setMode('instagram')">Instagram</button>
+    </div>
+  </div>
+
+  <div class="toolbar-divider"></div>
+
+  <div class="toolbar-group">
+    <label>Brand</label>
+    <select id="brand-select" onchange="App.setBrand(this.value)">
+      <option value="capsize">CapsizeMedia.org</option>
+      <option value="dis">DrownedInSound</option>
+    </select>
+  </div>
+
+  <div class="toolbar-divider"></div>
+
+  <div class="toolbar-group" style="margin-left:auto;">
+    <button class="btn-primary" onclick="App.copyGhostHTML()">Copy HTML</button>
+    <button onclick="App.exportPNG()">Export PNG</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN LAYOUT
+══════════════════════════════════════════ -->
+<div class="main-layout">
+
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="panel-tabs">
+      <button class="panel-tab active" onclick="App.switchTab('templates')">Templates</button>
+      <button class="panel-tab" onclick="App.switchTab('json')">JSON</button>
+    </div>
+
+    <div class="panel-content">
+      <!-- Templates Tab -->
+      <div id="tab-templates" class="tab-content active">
+        <div id="form-container"></div>
+      </div>
+
+      <!-- JSON Tab -->
+      <div id="tab-json" class="tab-content">
+        <textarea class="json-textarea" id="json-input" placeholder="Paste JSON layout here...">{
+  "brand": "capsize",
+  "mode": "ghost",
+  "blocks": [{
+    "type": "horizontal-bar-chart",
+    "data": {
+      "eyebrow": "CONSTITUENCY POLLS",
+      "title": "THREE-WAY RACE",
+      "subtitle": "Two independent polls both show a three-way race in Gorton & Denton.",
+      "bars": [
+        {"label": "GREEN", "value": 33, "color": "green"},
+        {"label": "REFORM", "value": 29, "color": "reform"},
+        {"label": "LABOUR", "value": 26, "color": "labour"}
+      ],
+      "maxValue": 40,
+      "source": "Source: Omnisis constituency poll, Feb 2026"
+    }
+  }]
+}</textarea>
+        <button class="btn-render-json" onclick="App.renderJSON()">Render JSON</button>
+        <div class="json-error" id="json-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Panel -->
+  <div class="preview-panel" id="preview-panel">
+    <div id="preview-container"></div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     APPLICATION JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+// ════════════════════════════════════════
+// DESIGN SYSTEM
+// ════════════════════════════════════════
+const DS = {
+  brands: {
+    capsize: {
+      name: 'CapsizeMedia.org',
+      accent: '#e61569',
+      bg: '#000000',
+      panel: '#111111',
+      panel2: '#1a1a1a',
+    },
+    dis: {
+      name: 'DrownedInSound',
+      accent: '#e61569',
+      bg: '#000000',
+      panel: '#111111',
+      panel2: '#1a1a1a',
+    }
+  },
+
+  colors: {
+    white: '#ffffff',
+    textSecondary: '#eeeeee',
+    textMuted: '#999999',     // minimum for readable secondary text
+    textDim: '#777777',       // minimum for any text on dark
+    barTrack: '#0d0d0d',
+    panelBg: '#111111',
+    divider: '#1e1e1e',
+  },
+
+  partyColors: {
+    reform: '#12B6CF',
+    labour: '#DC241F',
+    green: '#6AB023',
+    conservative: '#0087DC',
+    libdem: '#FAA61A',
+    snp: '#FFF95D',
+    other: '#888888',
+    plaid: '#005B54',
+    wp: '#B06000',
+  },
+
+  resolveColor(name) {
+    if (name.startsWith('#')) return name;
+    return this.partyColors[name] || this.colors[name] || name;
+  },
+
+  noiseTextureSVG: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E")`,
+
+  // Font stacks
+  fonts: {
+    heading: "'Francois One', sans-serif",
+    body: "'Cardo', Georgia, serif",
+  },
+
+  // Ghost embed sizes
+  ghost: {
+    maxWidth: '740px',
+    padding: '40px 44px',
+    borderRadius: '6px',
+    eyebrow: { size: '14px', spacing: '0.18em', color: 'accent' },
+    h3: { size: 'clamp(24px, 4vw, 32px)' },
+    subtitle: { size: '16px', color: '#999999' },
+    barLabel: { size: '15px' },
+    barValue: { size: '18px' },
+    barHeight: '42px',
+    body: { size: '16px', color: '#999999' },
+    source: { size: '13px', color: '#777777' },
+    callout: { size: '16px', color: '#999999', borderWidth: '3px' },
+  },
+
+  // Instagram slide sizes
+  instagram: {
+    width: 1080,
+    height: 1350,
+    padding: '72px 80px 64px',
+    eyebrow: { size: '22px', spacing: '0.18em', color: 'accent' },
+    h2: { size: '80px' },
+    subtitle: { size: '28px', color: '#999999' },
+    barLabel: { size: '22px' },
+    barValue: { size: '28px' },
+    barHeight: '48px',
+    body: { size: '26px', color: '#999999' },
+    source: { size: '22px', color: '#777777' },
+    callout: { size: '26px', color: '#999999', borderWidth: '4px' },
+    bigNum: '88px',
+    heroNum: '128px',
+    slideNum: { size: '20px', color: '#555555' },
+  },
+};
+
+
+// ════════════════════════════════════════
+// BLOCK REGISTRY
+// ════════════════════════════════════════
+const Blocks = {};
+
+// ── Horizontal Bar Chart ──
+Blocks['horizontal-bar-chart'] = {
+  name: 'Horizontal Bar Chart',
+  category: 'data-viz',
+
+  defaultData: {
+    eyebrow: 'GORTON & DENTON · CONSTITUENCY POLLS',
+    title: 'TWO POLLS. BOTH SAY THE SAME THING.',
+    subtitle: 'Commissioned independently. Different methodologies. Both show a three-way race with Greens leading among likely voters.',
+    bars: [
+      { label: 'GREEN', value: 33, color: 'green', suffix: '%' },
+      { label: 'REFORM', value: 29, color: 'reform', suffix: '%' },
+      { label: 'LABOUR', value: 26, color: 'labour', suffix: '%' },
+    ],
+    maxValue: 40,
+    source: 'Source: Omnisis constituency poll, 13–19 Feb 2026 · n=452',
+    callout: '',
+    calloutBorderColor: '#e61569',
+  },
+
+  formFields: [
+    { key: 'eyebrow', label: 'Eyebrow / Tag', type: 'text' },
+    { key: 'title', label: 'Title', type: 'text' },
+    { key: 'subtitle', label: 'Subtitle', type: 'textarea' },
+    { key: 'bars', label: 'Bars', type: 'repeater', fields: [
+      { key: 'label', label: 'Label', type: 'text', placeholder: 'GREEN' },
+      { key: 'value', label: 'Value', type: 'number', placeholder: '33' },
+      { key: 'color', label: 'Color', type: 'select', options: 'partyColors' },
+    ]},
+    { key: 'maxValue', label: 'Max Value (for bar scaling)', type: 'number' },
+    { key: 'source', label: 'Source', type: 'text' },
+    { key: 'callout', label: 'Callout Text (optional)', type: 'textarea' },
+  ],
+
+  renderGhost(data, brand) {
+    const b = DS.brands[brand];
+    const accent = b.accent;
+    const g = DS.ghost;
+    const maxVal = data.maxValue || Math.max(...data.bars.map(d => d.value)) || 100;
+
+    let barsHTML = '';
+    for (const bar of data.bars) {
+      const pct = Math.round((bar.value / maxVal) * 100);
+      const color = DS.resolveColor(bar.color);
+      barsHTML += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">` +
+        `<div style="font-family:${DS.fonts.heading};font-size:${g.barLabel.size};color:${color};width:72px;text-align:right;flex-shrink:0;text-transform:uppercase;">${bar.label}</div>` +
+        `<div style="flex:1;height:${g.barHeight};background:${DS.colors.barTrack};border-radius:2px;overflow:hidden;">` +
+          `<div style="height:100%;width:${pct}%;min-width:48px;background:${color};display:flex;align-items:center;justify-content:flex-end;padding-right:14px;font-family:${DS.fonts.heading};font-size:${g.barValue.size};color:#fff;">${bar.value}${bar.suffix || '%'}</div>` +
+        `</div>` +
+      `</div>`;
+    }
+
+    let calloutHTML = '';
+    if (data.callout) {
+      const borderColor = data.calloutBorderColor || accent;
+      calloutHTML = `<div style="border-left:${g.callout.borderWidth} solid ${borderColor};padding:14px 18px;background:rgba(230,21,105,0.04);margin-top:24px;">` +
+        `<p style="font-family:${DS.fonts.body};font-size:${g.callout.size};color:${g.callout.color};margin:0;line-height:1.6;">${data.callout}</p>` +
+      `</div>`;
+    }
+
+    return `<div style="background:${b.bg};padding:${g.padding};border-radius:${g.borderRadius};font-family:${DS.fonts.heading};max-width:${g.maxWidth};margin:0 auto;">` +
+      (data.eyebrow ? `<p style="font-family:${DS.fonts.heading};font-size:${g.eyebrow.size};letter-spacing:${g.eyebrow.spacing};color:${accent};margin:0 0 8px;text-transform:uppercase;">${data.eyebrow}</p>` : '') +
+      (data.title ? `<h3 style="font-family:${DS.fonts.heading};font-size:${g.h3.size};color:#fff;margin:0 0 6px;line-height:1.1;text-transform:uppercase;">${data.title}</h3>` : '') +
+      (data.subtitle ? `<p style="font-family:${DS.fonts.body};font-size:${g.subtitle.size};color:${g.subtitle.color};margin:0 0 28px;line-height:1.5;">${data.subtitle}</p>` : '') +
+      barsHTML +
+      calloutHTML +
+      (data.source ? `<p style="font-family:${DS.fonts.body};font-size:${g.source.size};color:${g.source.color};margin:16px 0 0;text-align:right;">${data.source}</p>` : '') +
+    `</div>`;
+  },
+
+  renderInstagram(data, brand) {
+    const b = DS.brands[brand];
+    const accent = b.accent;
+    const ig = DS.instagram;
+    const maxVal = data.maxValue || Math.max(...data.bars.map(d => d.value)) || 100;
+
+    let barsHTML = '';
+    for (const bar of data.bars) {
+      const pct = Math.round((bar.value / maxVal) * 100);
+      const color = DS.resolveColor(bar.color);
+      barsHTML += `<div style="display:flex;align-items:center;gap:16px;margin-bottom:10px;">` +
+        `<div style="font-family:${DS.fonts.heading};font-size:${ig.barLabel.size};color:${color};width:120px;text-align:right;flex-shrink:0;text-transform:uppercase;">${bar.label}</div>` +
+        `<div style="flex:1;height:${ig.barHeight};background:${DS.colors.barTrack};border-radius:3px;overflow:hidden;">` +
+          `<div style="height:100%;width:${pct}%;min-width:60px;background:${color};display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-family:${DS.fonts.heading};font-size:${ig.barValue.size};color:#fff;">${bar.value}${bar.suffix || '%'}</div>` +
+        `</div>` +
+      `</div>`;
+    }
+
+    let calloutHTML = '';
+    if (data.callout) {
+      const borderColor = data.calloutBorderColor || accent;
+      calloutHTML = `<div style="border-left:${ig.callout.borderWidth} solid ${borderColor};padding:20px 24px;background:rgba(230,21,105,0.04);margin-top:36px;">` +
+        `<p style="font-family:${DS.fonts.body};font-size:${ig.callout.size};color:${ig.callout.color};margin:0;line-height:1.5;">${data.callout}</p>` +
+      `</div>`;
+    }
+
+    return (data.eyebrow ? `<p style="font-family:${DS.fonts.heading};font-size:${ig.eyebrow.size};letter-spacing:${ig.eyebrow.spacing};color:${accent};margin:0 0 16px;text-transform:uppercase;">${data.eyebrow}</p>` : '') +
+      (data.title ? `<h2 style="font-family:${DS.fonts.heading};font-size:${ig.h2.size};color:#fff;margin:0 0 12px;line-height:0.95;text-transform:uppercase;">${data.title}</h2>` : '') +
+      (data.subtitle ? `<p style="font-family:${DS.fonts.body};font-size:${ig.subtitle.size};color:${ig.subtitle.color};margin:0 0 44px;line-height:1.5;">${data.subtitle}</p>` : '') +
+      barsHTML +
+      calloutHTML +
+      (data.source ? `<p style="font-family:${DS.fonts.body};font-size:${ig.source.size};color:${ig.source.color};margin:28px 0 0;text-align:right;">${data.source}</p>` : '');
+  },
+};
+
+
+// ════════════════════════════════════════
+// FORM BUILDER
+// ════════════════════════════════════════
+const FormBuilder = {
+  build(fields, data, container, onChange) {
+    container.innerHTML = '';
+
+    for (const field of fields) {
+      if (field.type === 'repeater') {
+        this._buildRepeater(field, data, container, onChange);
+      } else {
+        const group = document.createElement('div');
+        group.className = 'form-group';
+
+        const label = document.createElement('label');
+        label.className = 'form-label';
+        label.textContent = field.label;
+        group.appendChild(label);
+
+        let input;
+        if (field.type === 'textarea') {
+          input = document.createElement('textarea');
+          input.className = 'form-textarea';
+          input.value = data[field.key] || '';
+          input.rows = 3;
+        } else if (field.type === 'select' && field.options === 'partyColors') {
+          input = document.createElement('select');
+          input.className = 'form-select';
+          for (const [key, val] of Object.entries(DS.partyColors)) {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+            if (data[field.key] === key) opt.selected = true;
+            input.appendChild(opt);
+          }
+        } else {
+          input = document.createElement('input');
+          input.className = 'form-input';
+          input.type = field.type || 'text';
+          input.value = data[field.key] ?? '';
+          if (field.placeholder) input.placeholder = field.placeholder;
+        }
+
+        input.dataset.key = field.key;
+        input.addEventListener('input', () => {
+          const val = field.type === 'number' ? parseFloat(input.value) || 0 : input.value;
+          data[field.key] = val;
+          onChange();
+        });
+
+        group.appendChild(input);
+        container.appendChild(group);
+      }
+    }
+  },
+
+  _buildRepeater(field, data, container, onChange) {
+    const group = document.createElement('div');
+    group.className = 'form-group';
+
+    const label = document.createElement('label');
+    label.className = 'form-label';
+    label.textContent = field.label;
+    group.appendChild(label);
+
+    const list = document.createElement('div');
+    list.className = 'repeater-list';
+
+    const renderRows = () => {
+      list.innerHTML = '';
+      const items = data[field.key] || [];
+      items.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'repeater-item';
+
+        for (const f of field.fields) {
+          let input;
+          if (f.type === 'select' && f.options === 'partyColors') {
+            input = document.createElement('select');
+            for (const [key] of Object.entries(DS.partyColors)) {
+              const opt = document.createElement('option');
+              opt.value = key;
+              opt.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+              if (item[f.key] === key) opt.selected = true;
+              input.appendChild(opt);
+            }
+          } else {
+            input = document.createElement('input');
+            input.type = f.type || 'text';
+            input.value = item[f.key] ?? '';
+            if (f.placeholder) input.placeholder = f.placeholder;
+          }
+
+          input.addEventListener('input', () => {
+            const val = f.type === 'number' ? parseFloat(input.value) || 0 : input.value;
+            items[i][f.key] = val;
+            onChange();
+          });
+
+          row.appendChild(input);
+        }
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'btn-remove-row';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.onclick = () => {
+          items.splice(i, 1);
+          renderRows();
+          onChange();
+        };
+        row.appendChild(removeBtn);
+        list.appendChild(row);
+      });
+    };
+
+    renderRows();
+    group.appendChild(list);
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn-add-row';
+    addBtn.textContent = '+ Add Row';
+    addBtn.onclick = () => {
+      const newItem = {};
+      for (const f of field.fields) {
+        newItem[f.key] = f.type === 'number' ? 0 : '';
+      }
+      newItem.suffix = '%';
+      data[field.key].push(newItem);
+      renderRows();
+      onChange();
+    };
+    group.appendChild(addBtn);
+    container.appendChild(group);
+  },
+};
+
+
+// ════════════════════════════════════════
+// APP CONTROLLER
+// ════════════════════════════════════════
+const App = {
+  mode: 'ghost',
+  brand: 'capsize',
+  currentBlockId: 'horizontal-bar-chart',
+  currentData: null,
+  _renderTimeout: null,
+
+  init() {
+    // Deep clone default data
+    const block = Blocks[this.currentBlockId];
+    this.currentData = JSON.parse(JSON.stringify(block.defaultData));
+
+    // Build form
+    this._buildForm();
+
+    // Initial render
+    this._render();
+
+    // Template selector
+    document.getElementById('template-select').addEventListener('change', (e) => {
+      this.currentBlockId = e.target.value;
+      const block = Blocks[this.currentBlockId];
+      if (block) {
+        this.currentData = JSON.parse(JSON.stringify(block.defaultData));
+        this._buildForm();
+        this._render();
+      }
+    });
+
+    // Update scale on resize
+    window.addEventListener('resize', () => this._updateInstagramScale());
+  },
+
+  _buildForm() {
+    const block = Blocks[this.currentBlockId];
+    const container = document.getElementById('form-container');
+    FormBuilder.build(block.formFields, this.currentData, container, () => {
+      this._debouncedRender();
+    });
+  },
+
+  _debouncedRender() {
+    clearTimeout(this._renderTimeout);
+    this._renderTimeout = setTimeout(() => this._render(), 150);
+  },
+
+  _render() {
+    const block = Blocks[this.currentBlockId];
+    const previewContainer = document.getElementById('preview-container');
+
+    if (this.mode === 'ghost') {
+      const html = block.renderGhost(this.currentData, this.brand);
+      previewContainer.className = 'preview-ghost-wrapper';
+      previewContainer.innerHTML = html;
+    } else {
+      const content = block.renderInstagram(this.currentData, this.brand);
+      const ig = DS.instagram;
+      const b = DS.brands[this.brand];
+
+      previewContainer.className = 'preview-instagram-wrapper';
+      previewContainer.innerHTML =
+        `<div id="ig-slide" style="width:${ig.width}px;height:${ig.height}px;background:${b.bg};position:relative;overflow:hidden;display:flex;flex-direction:column;padding:${ig.padding};">` +
+          // Noise texture
+          `<div style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;background-image:${DS.noiseTextureSVG};z-index:1;"></div>` +
+          // Content
+          `<div style="position:relative;z-index:2;display:flex;flex-direction:column;flex:1;">` +
+            content +
+          `</div>` +
+          // Footer
+          `<div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-end;border-top:1px solid ${DS.colors.divider};padding-top:28px;margin-top:auto;">` +
+            `<div style="font-family:${DS.fonts.heading};font-size:${ig.slideNum.size};color:${ig.slideNum.color};">1 / 1</div>` +
+          `</div>` +
+        `</div>`;
+
+      this._updateInstagramScale();
+    }
+  },
+
+  _updateInstagramScale() {
+    if (this.mode !== 'instagram') return;
+    const panel = document.getElementById('preview-panel');
+    const wrapper = document.getElementById('preview-container');
+    if (!panel || !wrapper) return;
+
+    const panelWidth = panel.clientWidth - 64;
+    const panelHeight = panel.clientHeight - 64;
+    const scaleX = panelWidth / DS.instagram.width;
+    const scaleY = panelHeight / DS.instagram.height;
+    const scale = Math.min(scaleX, scaleY, 1);
+
+    wrapper.style.transform = `scale(${scale})`;
+    wrapper.style.width = `${DS.instagram.width}px`;
+    wrapper.style.height = `${DS.instagram.height}px`;
+  },
+
+  setMode(mode) {
+    this.mode = mode;
+    document.getElementById('mode-ghost').classList.toggle('active', mode === 'ghost');
+    document.getElementById('mode-instagram').classList.toggle('active', mode === 'instagram');
+    this._render();
+  },
+
+  setBrand(brand) {
+    this.brand = brand;
+    this._render();
+  },
+
+  switchTab(tab) {
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+    if (tab === 'templates') {
+      document.querySelectorAll('.panel-tab')[0].classList.add('active');
+      document.getElementById('tab-templates').classList.add('active');
+    } else {
+      document.querySelectorAll('.panel-tab')[1].classList.add('active');
+      document.getElementById('tab-json').classList.add('active');
+    }
+  },
+
+  // ── Ghost HTML Export ──
+  copyGhostHTML() {
+    const block = Blocks[this.currentBlockId];
+    const html = block.renderGhost(this.currentData, this.brand);
+
+    const fullHTML = `<!-- Add to Ghost > Settings > Code injection > Site Header:\n<link href="https://fonts.googleapis.com/css2?family=Francois+One&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">\n-->\n${html}`;
+
+    navigator.clipboard.writeText(fullHTML).then(() => {
+      this._toast('HTML copied to clipboard');
+    }).catch(() => {
+      // Fallback: select and copy from textarea
+      const ta = document.createElement('textarea');
+      ta.value = fullHTML;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      this._toast('HTML copied to clipboard');
+    });
+  },
+
+  // ── Instagram PNG Export ──
+  async exportPNG() {
+    if (this.mode !== 'instagram') {
+      this.setMode('instagram');
+      await new Promise(r => setTimeout(r, 300));
+    }
+
+    const slide = document.getElementById('ig-slide');
+    if (!slide) {
+      this._toast('No slide to export');
+      return;
+    }
+
+    this._toast('Exporting PNG...');
+
+    // Wait for fonts to load
+    await document.fonts.ready;
+
+    // Temporarily remove scale transform for capture
+    const wrapper = document.getElementById('preview-container');
+    const origTransform = wrapper.style.transform;
+    wrapper.style.transform = 'none';
+
+    try {
+      const canvas = await html2canvas(slide, {
+        width: DS.instagram.width,
+        height: DS.instagram.height,
+        scale: 2, // 2x for retina quality
+        useCORS: true,
+        backgroundColor: '#000000',
+        logging: false,
+      });
+
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `infographic-${Date.now()}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this._toast('PNG exported');
+      }, 'image/png');
+    } catch (err) {
+      console.error('Export failed:', err);
+      this._toast('Export failed: ' + err.message);
+    } finally {
+      wrapper.style.transform = origTransform;
+    }
+  },
+
+  // ── JSON Rendering ──
+  renderJSON() {
+    const textarea = document.getElementById('json-input');
+    const errorEl = document.getElementById('json-error');
+    errorEl.style.display = 'none';
+
+    try {
+      const layout = JSON.parse(textarea.value);
+
+      // Set brand and mode from JSON
+      if (layout.brand && DS.brands[layout.brand]) {
+        this.brand = layout.brand;
+        document.getElementById('brand-select').value = layout.brand;
+      }
+      if (layout.mode) {
+        this.setMode(layout.mode);
+      }
+
+      // Render first block
+      const blocks = layout.blocks || (layout.slides && layout.slides[0] && layout.slides[0].blocks) || [];
+      if (blocks.length === 0) throw new Error('No blocks found in JSON');
+
+      const firstBlock = blocks[0];
+      if (!Blocks[firstBlock.type]) throw new Error(`Unknown block type: "${firstBlock.type}"`);
+
+      this.currentBlockId = firstBlock.type;
+      this.currentData = { ...Blocks[firstBlock.type].defaultData, ...firstBlock.data };
+
+      // Update template selector
+      document.getElementById('template-select').value = firstBlock.type;
+
+      // Rebuild form with new data
+      this._buildForm();
+      this._render();
+
+      this._toast('JSON rendered');
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = 'block';
+    }
+  },
+
+  // ── Toast ──
+  _toast(message) {
+    const el = document.getElementById('toast');
+    el.textContent = message;
+    el.classList.add('visible');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => el.classList.remove('visible'), 2500);
+  },
+};
+
+// ── Boot ──
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+
+</body>
+</html>
