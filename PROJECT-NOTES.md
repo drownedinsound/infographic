@@ -28,7 +28,7 @@ An evidence-based resource, and graphics made from it, that helps music fans and
 - Colours: pink #E95470, black #121211, paper #F1E8F3, ink #010204. Flat colour only. No gradients, shadows or glows. No grey text on dark.
 - Retired look: #0A0A0A, #FF2E95, Francois One, Cardo, 1080x1350. `spotify-royalty.html` also used a third pink, #F307B0.
 - Fonts (stand-ins): Abril Fatface for display, Playfair Display for text. Druk is for the logo only. Video headlines use Alternate Gothic No2.
-- Feed card 1080x1440, export at 2160x2880. Story 1080x1920 with safe zone (220 px top, 450 px bottom, 35 px sides). 6-column grid, 60 px margin, 24 px gutter, sizes in multiples of 8, left-aligned. Logo pink, top left, 240 to 300 px. Carousels max 12 slides.
+- Feed card 1080x1440, export at 2160x2880. Story 1080x1920 with safe zone (220 px top, 450 px bottom, 35 px sides). 6-column grid, 60 px margin, 24 px gutter, sizes in multiples of 8, left-aligned. Logo pink, top left, 240 to 300 px. Carousels can run to 20 slides (Instagram's current limit, per Sean on 4 Dec 2026). The "12 slides" figure I used earlier came from my reading of the kit, not from Instagram, and I could not find it in brand.json or the Refresh Brief. The Refresh Brief lists the carousel template at 1080x1350 "(check the grid crop)" while the kit PDF says 1080x1440, so confirm the final size.
 - Text never goes inside shapes (the numbered map circles are the kit's exception).
 - Still to do: replace the dashed "DiS LOGO" placeholder in the carousel with the pink logo PNG from the brand kit zip (not yet opened).
 
