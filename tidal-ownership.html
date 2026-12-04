@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiS: Who actually owns your streaming service? Part 1, Tidal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    /* ───────────────────────────────────────────────────────────
+       DiS + SHOWNOTES brand kit, 2 Nov 2026 draft ("the new look")
+       Flat colour only. No gradients, shadows, glows or outlines.
+       No grey text on dark. Second level = size or italic, not colour.
+       Text never sits inside a shape (the numbered map circles are the
+       kit's own map-card pattern). Everything aligns to the left edge.
+       Stand-in fonts until licensed files arrive:
+         display  Abril Fatface    text  Playfair Display
+    ─────────────────────────────────────────────────────────── */
+    :root {
+      --pink: #E95470;     /* logo pink, used on screen */
+      --black: #121211;
+      --ink: #010204;
+      --paper: #F1E8F3;
+      --margin: 60px;
+      --gutter: 24px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #000;
+      color: var(--paper);
+      font-family: 'Playfair Display', Georgia, serif;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 32px 20px 80px;
+    }
+
+    /* viewer chrome (not part of the exported slides) */
+    .viewer-head { width: 1080px; display: flex; justify-content: space-between; margin-bottom: 24px; font-size: 16px; }
+    .viewer-head span:first-child { color: var(--pink); letter-spacing: 0.08em; }
+    .viewer { width: 1080px; }
+    .track { width: 1080px; overflow: hidden; }
+    .inner { display: flex; transition: transform .4s ease; }
+    .nav { width: 1080px; display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+    .nav button {
+      background: var(--black); color: var(--paper); border: 2px solid var(--pink);
+      font: 400 24px 'Abril Fatface', serif; padding: 16px 32px; cursor: pointer;
+    }
+    .nav button:hover { background: var(--pink); color: var(--ink); }
+    .nav button:disabled { opacity: .3; cursor: default; }
+    .counter { font-size: 24px; font-style: italic; }
+    .counter em { color: var(--pink); font-style: normal; }
+
+    /* slide: 1080 x 1440 (3:4). Export at 2160 x 2880. */
+    .slide { flex: 0 0 1080px; width: 1080px; height: 1440px; position: relative; overflow: hidden; background: var(--black); }
+    .slide .content {
+      position: absolute; inset: 0; z-index: 2;
+      padding: var(--margin);
+      display: flex; flex-direction: column;
+    }
+    .slide .body { margin-top: 176px; display: flex; flex-direction: column; flex: 1; }
+
+    /* logo slot: swap for the pink DiS PNG from the brand kit zip. 240 to 300px wide, top left. */
+    .logo-slot {
+      position: absolute; top: var(--margin); left: var(--margin); z-index: 3;
+      width: 264px; height: 72px; border: 2px dashed var(--pink);
+      display: flex; align-items: center; justify-content: center;
+      font: 400 24px 'Abril Fatface', serif; color: var(--pink); letter-spacing: .04em;
+    }
+
+    /* decorative shapes: flat, one colour, run off the edge, never contain text */
+    .shape { position: absolute; z-index: 1; background: var(--pink); }
+    .circle { border-radius: 50%; }
+
+    /* type */
+    .label { font: 400 32px 'Abril Fatface', serif; color: var(--pink); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 24px; }
+    .h1 { font: 400 128px/1.0 'Abril Fatface', serif; color: var(--pink); }
+    .h2 { font: 400 96px/1.04 'Abril Fatface', serif; color: var(--pink); }
+    .h3 { font: 400 64px/1.1 'Abril Fatface', serif; color: var(--paper); }
+    .big { font: 400 304px/0.92 'Abril Fatface', serif; color: var(--pink); letter-spacing: -0.02em; }
+    .text { font: 400 40px/1.5 'Playfair Display', serif; color: var(--paper); }
+    .text-i { font: italic 400 40px/1.5 'Playfair Display', serif; color: var(--paper); }
+    .small-i { font: italic 400 32px/1.5 'Playfair Display', serif; color: var(--paper); }
+    .src { font: italic 400 24px/1.5 'Playfair Display', serif; color: var(--paper); margin-top: auto; }
+    .pink { color: var(--pink); }
+    .gap-24 { height: 24px; } .gap-48 { height: 48px; } .gap-72 { height: 72px; }
+    .swipe { font: 400 32px 'Abril Fatface', serif; color: var(--pink); letter-spacing: .1em; text-transform: uppercase; margin-top: auto; }
+    .max-w { max-width: 840px; }
+
+    /* ownership map: numbered pink circles with a black ring, joined by a pink line */
+    .chain { position: relative; margin-top: 24px; }
+    .chain::before { content: ''; position: absolute; left: 47px; top: 48px; bottom: 120px; width: 4px; background: var(--pink); }
+    .node { position: relative; display: flex; gap: 48px; align-items: flex-start; margin-bottom: 48px; }
+    .node .dot {
+      flex: 0 0 98px; width: 98px; height: 98px; border-radius: 50%; background: var(--pink);
+      border: 8px solid var(--black); /* the kit's black ring */
+      color: var(--ink); font: 400 48px/82px 'Abril Fatface', serif; text-align: center;
+    }
+    .node .name { font: 400 48px/1.1 'Abril Fatface', serif; color: var(--paper); }
+    .node .name .pink { color: var(--pink); }
+    .node .desc { font: italic 400 32px/1.45 'Playfair Display', serif; color: var(--paper); margin-top: 8px; }
+
+    .stat-row { display: flex; align-items: baseline; gap: 48px; }
+    .stat-row .big-sm { font: 400 224px/0.95 'Abril Fatface', serif; color: var(--pink); letter-spacing: -0.02em; }
+  </style>
+</head>
+<body>
+
+<div class="viewer-head">
+  <span>DiS · WHO ACTUALLY OWNS YOUR STREAMING SERVICE? · PART 1, TIDAL · 8 slides · 1080 × 1440</span>
+  <span>← → to navigate</span>
+</div>
+
+<div class="viewer">
+  <div class="track">
+    <div class="inner" id="inner">
+
+      <!-- 01 HOOK -->
+      <div class="slide">
+        <div class="shape circle" style="width:720px;height:720px;right:-288px;bottom:-288px;"></div>
+        <div class="logo-slot">DiS LOGO</div>
+        <div class="content"><div class="body">
+          <p class="label">Part 1 · Tidal</p>
+          <h1 class="h1">Artist-owned, they said.</h1>
+          <div class="gap-48"></div>
+          <p class="text-i max-w">We followed the paperwork.</p>
+          <p class="swipe">Swipe →</p>
+        </div></div>
+      </div>
+
+      <!-- 02 THE 2015 STORY -->
+      <div class="slide">
+        <div class="logo-slot">DiS LOGO</div>
+        <div class="content"><div class="body">
+          <p class="label">2015</p>
+          <h2 class="h2">Tidal was sold as a service for artists.</h2>
+          <div class="gap-48"></div>
+          <!-- VERIFY: Project Panther Bidco / Aspiro 2015; Sprint reported 33% in 2017 -->
+          <p class="text max-w">Shawn Carter's Project Panther Bidco bought Aspiro, the company behind Tidal, in 2015, and a group of well-known artists were named as owners.</p>
+          <div class="gap-24"></div>
+          <p class="text max-w">Two years later Sprint bought a reported 33%.</p>
+          <p class="src">Sources: company filings and press reports, to be linked before posting.</p>
+        </div></div>
+      </div>
+
+      <!-- 03 THE NUMBERS -->
+      <div class="slide">
+        <div class="logo-slot">DiS LOGO</div>
+        <div class="content"><div class="body">
+          <p class="label">Who holds it now</p>
+          <!-- VERIFY against Block's 10-K. Figures currently from azulado.eu, a secondary source. -->
+          <div class="stat-row"><p class="big-sm">86.8%</p></div>
+          <p class="h3">is owned by Block, Inc.</p>
+          <p class="small-i" style="margin-top:8px;">Formerly Square. Majority stake taken in April 2021.</p>
+          <div class="gap-72"></div>
+          <div class="stat-row"><p class="big-sm">13.2%</p></div>
+          <p class="h3">is left for the artists.</p>
+          <p class="small-i" style="margin-top:8px;">Jay-Z and the other original artist shareholders.</p>
+          <p class="src">Sources: Block, Inc. filings (to be confirmed), azulado.eu.</p>
+        </div></div>
+      </div>
+
+      <!-- 04 THE MAP -->
+      <div class="slide">
+        <div class="logo-slot">DiS LOGO</div>
+        <div class="content"><div class="body">
+          <p class="label">The chain</p>
+          <h2 class="h2" style="font-size:80px;">From your pension to your playlist.</h2>
+          <div class="chain">
+            <div class="node">
+              <div class="dot">1</div>
+              <div><p class="name">Savers and pension funds</p>
+                <p class="desc">Insurers, endowments and individuals, whose money is invested through funds.</p></div>
+            </div>
+            <div class="node">
+              <div class="dot">2</div>
+              <div><p class="name">BlackRock, Vanguard, T. Rowe Price</p>
+                <p class="desc">Asset managers holding Block's public shares on their clients' behalf.</p></div>
+            </div>
+            <div class="node">
+              <div class="dot">3</div>
+              <div><p class="name">Block, Inc.</p>
+                <p class="desc">Listed on the NYSE as XYZ. Jack Dorsey holds the super-voting shares.</p></div>
+            </div>
+            <div class="node" style="margin-bottom:0;">
+              <div class="dot">4</div>
+              <div><p class="name">Tidal</p>
+                <p class="desc"><span class="pink">86.8%</span> Block, <span class="pink">13.2%</span> artist shareholders.</p></div>
+            </div>
+          </div>
+          <p class="src">Sources: Block, Inc. 2026 proxy statement; azulado.eu.</p>
+        </div></div>
+      </div>
+
+      <!-- 05 WHO CONTROLS BLOCK -->
+      <div class="slide">
+        <div class="shape circle" style="width:480px;height:480px;right:-192px;top:-168px;"></div>
+        <div class="logo-slot">DiS LOGO</div>
+        <div class="content"><div class="body">
+          <p class="label">Who decides</p>
+          <h2 class="h2">The people who decide Tidal's future are not the artists.</h2>
+          <div class="gap-48"></div>
+          <p class="text max-w">Block's board and management set Tidal's strategy, funding and leadership, and Jack Dorsey's Class B shares carry more votes than his share of the money would suggest.</p>
+          <div class="gap-24"></div>
+          <p class="text-i max-w">Artist-owned was the branding. Block holds the control.</p>
+          <p class="src">Source: Block, Inc. 2026 proxy statement.</p>
+        </div></div>
+      </div>
+
+      <!-- 06 THE CAVEAT -->
+      <div class="slide">
+        <div class="logo-slot">DiS LOGO</div>
+        <div class="content"><div class="body">
+          <p class="label">What we are not saying</p>
+          <h2 class="h2">BlackRock owns a slice of Block, not of Tidal.</h2>
+          <div class="gap-48"></div>
+          <!-- VERIFY: Block 2026 proxy, holdings as of 31 March 2026 -->
+          <p class="text max-w"><span class="pink">7.3%</span> of Block's Class A shares, and <span class="pink">3.4%</span> of the votes. Vanguard holds <span class="pink">12.8%</span>, T. Rowe Price <span class="pink">8.8%</span>.</p>
+          <div class="gap-24"></div>
+          <p class="text-i max-w">That money is other people's pensions and savings, so the honest picture is a chain with a lot of ordinary people at one end, not a villain at the other.</p>
+          <p class="src">Source: Block, Inc. 2026 proxy statement, holdings as of 31 March 2026.</p>
+        </div></div>
+      </div>
+
+      <!-- 07 POSSIBILITY (DRAFT: depends on verdict decision and sourced payout figures) -->
+      <div class="slide">
+        <div class="logo-slot">DiS LOGO</div>
+        <div class="content"><div class="body">
+          <p class="label">What would fair look like?</p>
+          <h2 class="h2">A service where the people making the music hold the votes.</h2>
+          <div class="gap-48"></div>
+          <p class="text max-w">Not a minority stake and a founding story, but a board with artists on it and payouts published per stream.</p>
+          <!-- TODO: add sourced per-stream payout comparison here once we have numbers -->
+          <p class="src">Draft. Payout figures to be added once sourced.</p>
+        </div></div>
+      </div>
+
+      <!-- 08 CTA (DRAFT) -->
+      <div class="slide">
+        <div class="shape circle" style="width:720px;height:720px;right:-288px;bottom:-288px;"></div>
+        <div class="logo-slot">DiS LOGO</div>
+        <div class="content"><div class="body">
+          <p class="label">Next in the series</p>
+          <h2 class="h2">Spotify, then Deezer.</h2>
+          <div class="gap-48"></div>
+          <p class="text max-w">We draw these maps in the newsletter, on the podcast and across our social channels, and you can follow Drowned in Sound for the rest.</p>
+          <div class="gap-24"></div>
+          <p class="text-i max-w">Which service should we map after those two?</p>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="prev">← Back</button>
+    <span class="counter"><em id="cur">1</em> / 8</span>
+    <button id="next">Next →</button>
+  </div>
+</div>
+
+<script>
+  const inner = document.getElementById('inner');
+  const total = inner.children.length;
+  let i = 0;
+  const cur = document.getElementById('cur');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  function go(n) {
+    i = Math.max(0, Math.min(total - 1, n));
+    inner.style.transform = 'translateX(' + (-i * 1080) + 'px)';
+    cur.textContent = i + 1;
+    prev.disabled = i === 0;
+    next.disabled = i === total - 1;
+  }
+  prev.onclick = () => go(i - 1);
+  next.onclick = () => go(i + 1);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(i + 1);
+    if (e.key === 'ArrowLeft') go(i - 1);
+  });
+  go(0);
+</script>
+</body>
+</html>
