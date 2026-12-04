@@ -11,7 +11,7 @@ Read these files first, in this order, before doing anything: `HANDOVER-BANDCAMP
 The job: build an Instagram carousel for UK music fans titled "Why you should buy your most streamed album this Bandcamp Friday", plus (later) a votes-versus-shares graphic and an evidence-based website. Bandcamp Friday ends at 07:59 UTC on Saturday 5 December 2026, so ask Sean first whether to post before then (core carousel only) or retitle.
 
 Before you build, ask Sean these, one at a time, waiting for each answer:
-1. One carousel or two? My recommendation is a core carousel of 8 to 10 slides for today, and a second later on platforms, label stakes, the Brennan Bill and what to ask an MP.
+1. DECIDED by Sean on 4 Dec 2026: two carousels. Carousel A (core, 8 to 10 slides, posts before Bandcamp Friday ends at 07:59 UTC on 5 Dec): the title, 200 streams against the purchase, the three artist types, a million streams, one action. Carousel B (later): who profits per platform, label equity stakes, the Brennan Bill, what to ask an MP, read and listen. Do not ask this again. Build A first.
 2. Confirm his completed sentence: seeing fans love an album is great for artists, but unless they own their rights and have had millions of streams, the money does not follow.
 3. Is Kevin Brennan an MP or now a Lord? Do not write either in copy until confirmed.
 4. Liz Pelly's book title and any affiliate link.

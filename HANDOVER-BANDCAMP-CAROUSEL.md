@@ -108,6 +108,10 @@ Primary documents still to read: Alphabet FY2025 10-K and 2026 proxy, Amazon FY2
 
 Next build, once the carousel decision is made: a votes-versus-shares graphic across Spotify, Alphabet, Amazon, Block, Deezer and Apple, built from the Sheet rows, using the frame ownership, control, funding, exposure.
 
+## 10b. Decision (Sean, 4 Dec 2026): two carousels
+
+Carousel A (core, 8 to 10 slides) is built first and posts before Bandcamp Friday ends at 07:59 UTC on Sat 5 Dec. Carousel B (platforms, label stakes, Brennan Bill, MP asks, read and listen) comes later, using the Sheet rows above. Section 6's 14-slide plan is split between them.
+
 ## 11. Rules of engagement
 
 - Never invent statistics. Flag anything untraceable.
