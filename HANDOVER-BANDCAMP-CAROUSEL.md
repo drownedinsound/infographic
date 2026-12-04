@@ -91,7 +91,24 @@ Brennan Bill: Kevin Brennan MP, Copyright (Rights and Remuneration of Musicians,
 5. Write the caption and alt text in the DiS voice.
 6. Sean reviews. Only then export final PNGs.
 
-## 10. Rules of engagement
+## 10. Update, 4 Dec 2026 (later): platforms added to the Sheet
+
+Platforms now in the Sheet: Spotify, Tidal, Deezer, Qobuz, YouTube, Amazon Music, SoundCloud, Apple Music, plus Songkick (Suno) as a non-streaming AI case. Rows were added to `entities` (to row 44), `platforms` (to row 10), `links` (L013 to L043), `holdings` (H006 to H016, in a separate block below the Spotify arithmetic from row 26, so any export script must skip the title row at row 26) and `corrections` (K002 to K010). Everything from the YouTube, Amazon, Qobuz, SoundCloud, Apple and ownership-patterns research pastes is tagged "reported" or "unconfirmed". None of it has been checked against a primary filing.
+
+Rules that came out of reviewing those pastes:
+- Index funds and asset managers (BlackRock, Vanguard) go in one baseline band (Level D), never per platform. Do not list their defence or oil holdings under a platform.
+- Never use the Tidal 86.8% / 13.2% split. It was removed from the Tidal carousel (K001) and reappeared in a paste (K006). The 10-K gives no Tidal percentage.
+- Spotify founders' own economic stake is about 15.1% (Ek about 5.8%, Lorentzon about 9.3%), not 23.2%. The 23.2% includes Tencent's 8.1% voted by Ek under proxy (K007).
+- Deezer: keep Access at 36.1% of shares and 38.7% of votes. The 42.0% in one paste is unsupported (K008). Warner Music about 4% of Deezer is a lead for the label-stakes slide.
+- Qobuz: the 70% / 26% split and the EUR 12m 2019 round are unsourced. Only the EUR 10m September 2020 round is entered as reported (K009). DiS has a Qobuz partnership, so disclose it.
+- Every holding needs its own as-of date. Apple's BlackRock 7.10% is dated 31 Dec 2023 in the paste. The Vanguard figures conflict across sources and may reflect a reorganisation.
+- Level B and C leads from memory (Pentagon JWCC, Project Nimbus, Temasek and ST Engineering, Sony Music in SoundCloud, Suno's funders) are "unconfirmed" and need primary sources before any use.
+
+Primary documents still to read: Alphabet FY2025 10-K and 2026 proxy, Amazon FY2025 10-K and 2026 proxy, Apple FY2025 10-K and 2026 proxy, Deezer URD, Block EDGAR URLs, Spotify 13F and 13G, Temasek Review, German filings for SoundCloud, French registry for Qobuz. The SEC refuses scripted access without a named contact. Do not invent one or use Sean's email. Sean can open filings in a browser or supply an approved contact string.
+
+Next build, once the carousel decision is made: a votes-versus-shares graphic across Spotify, Alphabet, Amazon, Block, Deezer and Apple, built from the Sheet rows, using the frame ownership, control, funding, exposure.
+
+## 11. Rules of engagement
 
 - Never invent statistics. Flag anything untraceable.
 - Do not evade bot-checks (SEC, president.gov.ua, bills.parliament.uk).
